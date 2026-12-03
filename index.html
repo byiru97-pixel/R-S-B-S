@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>M T C Y — Ocean Archive</title>
+  <!-- Tailwind CSS & FontAwesome -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,500;1,700&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mtcyCream: '#FFF8E7',
+            mtcyPastel: '#8CC1E9',
+            mtcyNavy: '#12284B',
+            mtcyDeepBlue: '#0055A0',
+            mtcyBlue: '#438BC4',
+            mtcyDarkBg: '#0b162a'
+          },
+          fontFamily: {
+            sans: ['Quicksand', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #0b162a;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(67, 139, 196, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(0, 85, 160, 0.2) 0px, transparent 50%);
+      color: #FFF8E7;
+    }
+    @keyframes spinDisc {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-disc {
+      animation: spinDisc 10s linear infinite;
+    }
+    .disc-paused {
+      animation-play-state: paused;
+    }
+    /* Thanh cuộn retro */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0b162a; }
+    ::-webkit-scrollbar-thumb { background: #438BC4; border-radius: 4px; }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-mtcyPastel selection:text-mtcyNavy relative">
+
+  <!-- ================= LỚP 1: MÀN HÌNH MỞ ĐẦU (INTRO OVERLAY) ================= -->
+  <div id="layer1" onclick="enterArchive()" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-mtcyDarkBg/95 backdrop-blur-md cursor-pointer select-none transition-all duration-700 px-6">
+    <div class="max-w-md w-full text-center flex flex-col items-center border border-mtcyBlue/30 bg-mtcyNavy/60 p-8 sm:p-10 rounded-3xl shadow-2xl shadow-mtcyDeepBlue/30 hover:border-mtcyPastel/60 transition group">
+      
+      <!-- Icon đốm sáng / Ngôi sao lấp lánh -->
+      <div class="w-20 h-20 rounded-full border border-mtcyPastel/40 flex items-center justify-center mb-6 relative group-hover:scale-105 transition duration-500">
+        <span class="absolute inset-0 rounded-full bg-mtcyBlue/20 animate-ping"></span>
+        <i class="fas fa-water text-3xl text-mtcyPastel"></i>
+      </div>
+
+      <p class="text-xs uppercase tracking-[0.3em] text-mtcyPastel/80 mb-2 font-semibold">Welcome to the Deep Ocean</p>
+      <h1 id="introSlogan" class="font-serif italic text-2xl sm:text-3xl font-bold text-mtcyCream mb-4">
+        "If no one wants you, then I do."
+      </h1>
+      <div class="h-[1px] w-24 bg-gradient-to-r from-transparent via-mtcyPastel to-transparent mb-5"></div>
+      
+      <p id="introPrompt" class="text-xs text-mtcyPastel tracking-wider uppercase animate-pulse">
+        ✦ [ Chạm vào đây để bước vào & bật nhạc ] ✦
+      </p>
+    </div>
+  </div>
+
+  <!-- NÚT MỞ CÀI ĐẶT (⚙️) -->
+  <button onclick="openEditor()" class="fixed top-4 right-4 z-40 bg-mtcyNavy/80 hover:bg-mtcyDeepBlue/80 border border-mtcyPastel/30 text-mtcyCream p-3 rounded-full transition shadow-lg backdrop-blur-md">
+    <i class="fas fa-gear text-lg"></i>
+  </button>
+
+  <!-- ================= LỚP 2: NỘI DUNG TỔNG HỢP MTCY ================= -->
+  <div id="layer2" class="max-w-xl mx-auto px-4 py-8 opacity-0 transition-opacity duration-700">
+    
+    <!-- HEADER BRANDING -->
+    <header class="text-center mb-6">
+      <span class="text-[11px] uppercase tracking-[0.4em] text-mtcyPastel font-semibold">ARCHIVE DATABASE</span>
+      <h1 id="brandTitle" class="text-3xl font-extrabold tracking-widest text-mtcyCream mt-1">M · T · C · Y</h1>
+      <p id="brandQuote" class="text-xs italic text-mtcyPastel/70 mt-1">"If no one wants you, then I do."</p>
+
+      <!-- Social Icons -->
+      <div id="socialLinksBar" class="flex justify-center gap-4 mt-4">
+        <!-- Render bằng JS -->
+      </div>
+    </header>
+
+    <!-- MUSIC PLAYER COMPACT (Đĩa than đại dương) -->
+    <section class="bg-mtcyNavy/70 border border-mtcyBlue/40 rounded-2xl p-4 backdrop-blur-md shadow-xl mb-6">
+      <div class="flex items-center gap-3">
+        <!-- Đĩa CD quay -->
+        <div id="vinylDisc" class="w-12 h-12 rounded-full border-2 border-mtcyPastel/50 bg-[#08111e] flex items-center justify-center shrink-0 animate-spin-disc disc-paused shadow-md">
+          <div class="w-3.5 h-3.5 rounded-full bg-mtcyPastel border border-mtcyNavy"></div>
+        </div>
+
+        <!-- Info bài hát -->
+        <div class="flex-1 min-w-0">
+          <p id="trackName" class="text-xs sm:text-sm font-bold text-mtcyCream truncate">Đang tải nhạc...</p>
+          <p id="trackArtist" class="text-[11px] text-mtcyPastel/80 truncate">MTCY Chill Lofi</p>
+        </div>
+
+        <!-- Điều khiển -->
+        <div class="flex items-center gap-1">
+          <button onclick="prevTrack()" class="text-mtcyPastel hover:text-white p-2 text-xs transition"><i class="fas fa-backward-step"></i></button>
+          <button id="playBtn" onclick="togglePlay()" class="w-8 h-8 rounded-full bg-mtcyDeepBlue hover:bg-mtcyBlue text-mtcyCream flex items-center justify-center transition shadow-md">
+            <i class="fas fa-play text-xs pl-0.5"></i>
+          </button>
+          <button onclick="nextTrack()" class="text-mtcyPastel hover:text-white p-2 text-xs transition"><i class="fas fa-forward-step"></i></button>
+        </div>
+      </div>
+
+      <!-- Thanh tiến trình -->
+      <div class="mt-2.5 flex items-center gap-2 text-[10px] text-mtcyPastel/70">
+        <span id="curTime">0:00</span>
+        <input type="range" id="progressBar" value="0" min="0" max="100" class="w-full h-1 bg-mtcyDarkBg rounded-lg appearance-none cursor-pointer accent-mtcyPastel" onchange="seekAudio(this.value)">
+        <span id="durTime">0:00</span>
+      </div>
+    </section>
+
+    <!-- BẢNG THÔNG BÁO / TERMS OF SERVICE -->
+    <section class="bg-mtcyNavy/40 border border-mtcyBlue/20 rounded-2xl p-4 mb-6">
+      <div class="flex items-center justify-between border-b border-mtcyBlue/20 pb-2 mb-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-mtcyPastel"><i class="fas fa-bell mr-1.5"></i>Thông báo & TOS</span>
+        <span id="noticeDate" class="text-[10px] text-mtcyPastel/60"></span>
+      </div>
+      <p id="noticeContent" class="text-xs text-mtcyCream/80 leading-relaxed whitespace-pre-line"></p>
+    </section>
+
+    <!-- KHU VỰC THẺ NỘI DUNG / LINKS TỔNG HỢP -->
+    <section>
+      <div class="flex items-center justify-between mb-3 px-1">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-mtcyPastel">✦ Danh mục & Liên kết</h2>
+        <span id="itemCount" class="text-[11px] text-mtcyPastel/60"></span>
+      </div>
+
+      <!-- Danh sách thẻ -->
+      <div id="cardsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Render bằng JS -->
+      </div>
+    </section>
+
+    <footer class="text-center mt-12 mb-4 text-[11px] text-mtcyPastel/50 tracking-wider">
+      MTCY THEME · DESIGNED FOR ARCHIVES ✦
+    </footer>
+  </div>
+
+  <audio id="audioEngine" preload="metadata"></audio>
+
+  <!-- ================= MODAL CHỈNH SỬA (EDITOR) ================= -->
+  <div id="editorModal" class="fixed inset-0 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-4 z-50">
+    <div class="bg-mtcyNavy border border-mtcyBlue w-full max-w-lg rounded-2xl p-5 max-h-[90vh] overflow-y-auto text-mtcyCream shadow-2xl">
+      <div class="flex justify-between items-center mb-4 pb-2 border-b border-mtcyBlue/30">
+        <h3 class="font-bold text-sm text-mtcyPastel uppercase tracking-wider"><i class="fas fa-pen-to-square mr-2"></i>Chỉnh sửa nội dung</h3>
+        <button onclick="closeEditor()" class="text-mtcyPastel hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <!-- Sửa thông tin chung -->
+      <div class="space-y-3 mb-5">
+        <label class="text-[11px] font-bold uppercase text-mtcyPastel">1. Tiêu đề & Slogan</label>
+        <input type="text" id="editBrandTitle" placeholder="Tên thương hiệu (VD: M · T · C · Y)" class="w-full bg-mtcyDarkBg border border-mtcyBlue/40 rounded-lg p-2 text-xs text-mtcyCream focus:outline-none focus:border-mtcyPastel">
+        <input type="text" id="editSlogan" placeholder="Slogan lớp 1 & lớp 2" class="w-full bg-mtcyDarkBg border border-mtcyBlue/40 rounded-lg p-2 text-xs text-mtcyCream focus:outline-none focus:border-mtcyPastel">
+        <textarea id="editNotice" rows="2" placeholder="Nội dung thông báo / TOS" class="w-full bg-mtcyDarkBg border border-mtcyBlue/40 rounded-lg p-2 text-xs text-mtcyCream focus:outline-none focus:border-mtcyPastel"></textarea>
+      </div>
+
+      <!-- Quản lý Playlist Nhạc -->
+      <div class="mb-5">
+        <div class="flex justify-between items-center mb-2">
+          <label class="text-[11px] font-bold uppercase text-mtcyPastel">2. Playlist nhạc</label>
+          <button onclick="addTrackRow()" class="text-[10px] bg-mtcyDeepBlue hover:bg-mtcyBlue px-2.5 py-1 rounded text-white transition">+ Thêm bài</button>
+        </div>
+        <div id="editPlaylistContainer" class="space-y-2"></div>
+      </div>
+
+      <!-- Quản lý Danh sách Thẻ/Link -->
+      <div class="mb-5">
+        <div class="flex justify-between items-center mb-2">
+          <label class="text-[11px] font-bold uppercase text-mtcyPastel">3. Danh sách thẻ liên kết</label>
+          <button onclick="addCardRow()" class="text-[10px] bg-mtcyDeepBlue hover:bg-mtcyBlue px-2.5 py-1 rounded text-white transition">+ Thêm thẻ</button>
+        </div>
+        <div id="editCardsContainer" class="space-y-2"></div>
+      </div>
+
+      <!-- Nút Lưu & Đóng -->
+      <div class="flex gap-2 pt-2 border-t border-mtcyBlue/30">
+        <button onclick="saveAll()" class="flex-1 bg-mtcyDeepBlue hover:bg-mtcyBlue font-semibold py-2 rounded-lg text-xs transition">Lưu cấu hình</button>
+        <button onclick="closeEditor()" class="px-4 bg-mtcyDarkBg hover:bg-slate-800 text-xs rounded-lg transition">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= JAVASCRIPT LOGIC ================= -->
+  <script>
+    const defaultData = {
+      brandTitle: "M · T · C · Y",
+      slogan: "If no one wants you, then I do.",
+      notice: "Chào mừng bạn đến với đại dương cá MTCY. Tất cả tài nguyên & liên kết tổng hợp được cập nhật thường xuyên tại đây.",
+      noticeDate: "Cập nhật hôm nay",
+      socials: [
+        { icon: "fab fa-discord", url: "https://discord.com" },
+        { icon: "fab fa-facebook", url: "https://facebook.com" },
+        { icon: "fab fa-tiktok", url: "https://tiktok.com" }
+      ],
+      playlist: [
+        { title: "Deep Blue Waves (Lofi)", artist: "MTCY Vibe", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+        { title: "Ocean Breeze", artist: "Chill Melodies", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" }
+      ],
+      cards: [
+        { title: "Hồ sơ Character 01", tag: "#HọcĐường #BG/BL", desc: "Tổng hợp thông tin, bio và hình ảnh minh họa.", url: "https://facebook.com" },
+        { title: "Khu Vực Giao Lưu Discord", tag: "#CộngĐồng", desc: "Tham gia chợ cá và nhận thông báo mới nhất.", url: "https://discord.com" },
+        { title: "Bảng Quy Tắc & Dịch Vụ", tag: "#TOS #Notice", desc: "Điều khoản dịch vụ và đặt slot com.", url: "#" },
+        { title: "Kho Thư Viện Đồ Họa", tag: "#Fantasy", desc: "Tài liệu & tư liệu chia sẻ miễn phí.", url: "#" }
+      ]
+    };
+
+    let appData = JSON.parse(localStorage.getItem('mtcy_web_data')) || defaultData;
+    let trackIndex = 0;
+    const audio = document.getElementById('audioEngine');
+    const vinyl = document.getElementById('vinylDisc');
+    const playBtn = document.getElementById('playBtn');
+
+    // Chuyển lớp 1 sang lớp 2 & chạy nhạc
+    function enterArchive() {
+      const layer1 = document.getElementById('layer1');
+      const layer2 = document.getElementById('layer2');
+
+      loadSong(trackIndex);
+      audio.play().then(() => setDiscPlaying(true)).catch(e => console.log("Cần tương tác bổ sung của trình duyệt:", e));
+
+      layer1.classList.add('opacity-0', 'pointer-events-none');
+      layer2.classList.remove('opacity-0');
+    }
+
+    // ====== MUSIC PLAYER LOGIC ======
+    function loadSong(idx) {
+      if (!appData.playlist || appData.playlist.length === 0) return;
+      if (idx >= appData.playlist.length) idx = 0;
+      if (idx < 0) idx = appData.playlist.length - 1;
+      trackIndex = idx;
+
+      const track = appData.playlist[trackIndex];
+      document.getElementById('trackName').innerText = track.title;
+      document.getElementById('trackArtist').innerText = track.artist || "MTCY Archive";
+      audio.src = track.src;
+    }
+
+    function togglePlay() {
+      if (audio.paused) {
+        audio.play().then(() => setDiscPlaying(true)).catch(console.error);
+      } else {
+        audio.pause();
+        setDiscPlaying(false);
+      }
+    }
+
+    function setDiscPlaying(isPlay) {
+      if (isPlay) {
+        vinyl.classList.remove('disc-paused');
+        playBtn.innerHTML = '<i class="fas fa-pause text-xs"></i>';
+      } else {
+        vinyl.classList.add('disc-paused');
+        playBtn.innerHTML = '<i class="fas fa-play text-xs pl-0.5"></i>';
+      }
+    }
+
+    function nextTrack() {
+      loadSong(trackIndex + 1);
+      audio.play().then(() => setDiscPlaying(true)).catch(console.error);
+    }
+
+    function prevTrack() {
+      loadSong(trackIndex - 1);
+      audio.play().then(() => setDiscPlaying(true)).catch(console.error);
+    }
+
+    audio.addEventListener('timeupdate', () => {
+      const pct = (audio.currentTime / audio.duration) * 100 || 0;
+      document.getElementById('progressBar').value = pct;
+      document.getElementById('curTime').innerText = fmtTime(audio.currentTime);
+      if (audio.duration) document.getElementById('durTime').innerText = fmtTime(audio.duration);
+    });
+
+    audio.addEventListener('ended', nextTrack);
+
+    function seekAudio(val) {
+      if (audio.duration) {
+        audio.currentTime = (val / 100) * audio.duration;
+      }
+    }
+
+    function fmtTime(sec) {
+      if (isNaN(sec)) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    // ====== RENDER LỚP 2 CHUẨN THEO MẪU MTCY ======
+    function renderApp() {
+      document.getElementById('introSlogan').innerText = `"${appData.slogan}"`;
+      document.getElementById('brandTitle').innerText = appData.brandTitle;
+      document.getElementById('brandQuote').innerText = `"${appData.slogan}"`;
+      document.getElementById('noticeContent').innerText = appData.notice;
+      document.getElementById('noticeDate').innerText = appData.noticeDate || "2026";
+
+      // Render socials
+      const socialBar = document.getElementById('socialLinksBar');
+      socialBar.innerHTML = '';
+      appData.socials.forEach(s => {
+        const a = document.createElement('a');
+        a.href = s.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.className = "w-8 h-8 rounded-full border border-mtcyPastel/30 flex items-center justify-center text-mtcyPastel hover:text-mtcyCream hover:border-mtcyCream transition bg-mtcyNavy/50";
+        a.innerHTML = `<i class="${s.icon}"></i>`;
+        socialBar.appendChild(a);
+      });
+
+      // Render thẻ liên kết
+      const cardsList = document.getElementById('cardsList');
+      cardsList.innerHTML = '';
+      document.getElementById('itemCount').innerText = `${appData.cards.length} mục`;
+
+      appData.cards.forEach(card => {
+        const a = document.createElement('a');
+        a.href = card.url || '#';
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.className = "block bg-mtcyNavy/60 hover:bg-mtcyDeepBlue/30 border border-mtcyBlue/30 hover:border-mtcyPastel/60 p-3.5 rounded-xl transition group duration-300 shadow-md";
+        a.innerHTML = `
+          <div class="flex justify-between items-start mb-1">
+            <span class="text-[10px] font-semibold text-mtcyPastel px-2 py-0.5 rounded bg-mtcyDeepBlue/40 border border-mtcyPastel/20">${card.tag}</span>
+            <i class="fas fa-arrow-up-right-from-square text-[10px] text-mtcyPastel/50 group-hover:text-mtcyCream transition"></i>
+          </div>
+          <h3 class="text-xs sm:text-sm font-bold text-mtcyCream group-hover:text-mtcyPastel transition mt-2 truncate">${card.title}</h3>
+          <p class="text-[11px] text-mtcyCream/70 mt-1 line-clamp-2 leading-relaxed">${card.desc}</p>
+        `;
+        cardsList.appendChild(a);
+      });
+    }
+
+    // ====== QUẢN TRỊ VIÊN / EDITOR ======
+    function openEditor() {
+      document.getElementById('editBrandTitle').value = appData.brandTitle;
+      document.getElementById('editSlogan').value = appData.slogan;
+      document.getElementById('editNotice').value = appData.notice;
+
+      // Playlist
+      const pContainer = document.getElementById('editPlaylistContainer');
+      pContainer.innerHTML = '';
+      appData.playlist.forEach(p => addTrackRow(p.title, p.artist, p.src));
+
+      // Cards
+      const cContainer = document.getElementById('editCardsContainer');
+      cContainer.innerHTML = '';
+      appData.cards.forEach(c => addCardRow(c.title, c.tag, c.desc, c.url));
+
+      document.getElementById('editorModal').classList.remove('hidden');
+    }
+
+    function closeEditor() {
+      document.getElementById('editorModal').classList.add('hidden');
+    }
+
+    function addTrackRow(title = '', artist = '', src = '') {
+      const div = document.createElement('div');
+      div.className = "track-row bg-mtcyDarkBg p-2 rounded border border-mtcyBlue/30 flex gap-1.5 items-center";
+      div.innerHTML = `
+        <div class="flex-1 flex flex-col gap-1">
+          <div class="flex gap-1">
+            <input type="text" placeholder="Tên bài" value="${title}" class="t-title w-1/2 bg-mtcyNavy border border-mtcyBlue/30 rounded px-2 py-1 text-[11px] text-white focus:outline-none">
+            <input type="text" placeholder="Nghệ sĩ" value="${artist}" class="t-artist w-1/2 bg-mtcyNavy border border-mtcyBlue/30 rounded px-2 py-1 text-[11px] text-white focus:outline-none">
+          </div>
+          <input type="text" placeholder="Link MP3 trực tiếp (https://...mp3)" value="${src}" class="t-src bg-mtcyNavy border border-mtcyBlue/30 rounded px-2 py-1 text-[11px] text-white focus:outline-none">
+        </div>
+        <button type="button" onclick="this.parentElement.remove()" class="text-rose-400 hover:text-rose-300 p-2 text-xs"><i class="fas fa-trash"></i></button>
+      `;
+      document.getElementById('editPlaylistContainer').appendChild(div);
+    }
+
+    function addCardRow(title = '', tag = '#ThểLoại', desc = '', url = '') {
+      const div = document.createElement('div');
+      div.className = "card-row bg-mtcyDarkBg p-2.5 rounded border border-mtcyBlue/30 flex gap-2 items-center";
+      div.innerHTML = `
+        <div class="flex-1 flex flex-col gap-1">
+          <div class="flex gap-1">
+            <input type="text" placeholder="Tiêu đề thẻ" value="${title}" class="c-title w-2/3 bg-mtcyNavy border border-mtcyBlue/30 rounded px-2 py-1 text-[11px] text-white focus:outline-none">
+            <input type="text" placeholder="Tag (#HọcĐường)" value="${tag}" class="c-tag w-1/3 bg-mtcyNavy border border-mtcyBlue/30 rounded px-2 py-1 text-[11px] text-white focus:outline-none">
+          </div>
+          <input type="text" placeholder="Mô tả ngắn" value="${desc}" class="c-desc bg-mtcyNavy border border-mtcyBlue/30 rounded px-2 py-1 text-[11px] text-white focus:outline-none">
+          <input type="text" placeholder="Đường link dẫn đến (URL)" value="${url}" class="c-url bg-mtcyNavy border border-mtcyBlue/30 rounded px-2 py-1 text-[11px] text-white focus:outline-none">
+        </div>
+        <button type="button" onclick="this.parentElement.remove()" class="text-rose-400 hover:text-rose-300 p-2 text-xs"><i class="fas fa-trash"></i></button>
+      `;
+      document.getElementById('editCardsContainer').appendChild(div);
+    }
+
+    function saveAll() {
+      appData.brandTitle = document.getElementById('editBrandTitle').value.trim() || defaultData.brandTitle;
+      appData.slogan = document.getElementById('editSlogan').value.trim() || defaultData.slogan;
+      appData.notice = document.getElementById('editNotice').value.trim();
+
+      // Thu thập bài hát từ playlist
+      const trackRows = document.querySelectorAll('.track-row');
+      const newPlaylist = [];
+      trackRows.forEach(row => {
+        const title = row.querySelector('.t-title').value.trim();
+        const artist = row.querySelector('.t-artist').value.trim();
+        const src = row.querySelector('.t-src').value.trim();
+        if (title && src) {
+          newPlaylist.push({ title, artist, src });
+        }
+      });
+      if (newPlaylist.length > 0) {
+        appData.playlist = newPlaylist;
+      }
+
+      // Thu thập danh sách thẻ
+      const cardRows = document.querySelectorAll('.card-row');
+      const newCards = [];
+      cardRows.forEach(row => {
+        const title = row.querySelector('.c-title').value.trim();
+        const tag = row.querySelector('.c-tag').value.trim() || '#General';
+        const desc = row.querySelector('.c-desc').value.trim();
+        const url = row.querySelector('.c-url').value.trim() || '#';
+        if (title) {
+          newCards.push({ title, tag, desc, url });
+        }
+      });
+      appData.cards = newCards;
+
+      // Lưu trữ vào LocalStorage và cập nhật giao diện
+      localStorage.setItem('mtcy_web_data', JSON.stringify(appData));
+      renderApp();
+      loadSong(0);
+      closeEditor();
+    }
+
+    // Khởi chạy hiển thị lần đầu
+    renderApp();
+  </script>
+</body>
+</html>
