@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="navy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rạn Sứa Biển Sâu</title>
+    <!-- Font & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ================== THEMES ================== */
+        :root[data-theme="navy"] {
+            --bg-deep: #051026;
+            --bg-card: rgba(10, 25, 54, 0.78);
+            --accent: #00d2ff;
+            --accent-glow: rgba(0, 210, 255, 0.4);
+            --text-main: #e2f1ff;
+            --text-sub: #8ca3c7;
+            --border-glow: #133a75;
+        }
+
+        :root[data-theme="black"] {
+            --bg-deep: #08080a;
+            --bg-card: rgba(22, 22, 26, 0.88);
+            --accent: #e0e0e0;
+            --accent-glow: rgba(255, 255, 255, 0.25);
+            --text-main: #f5f5f5;
+            --text-sub: #9e9e9e;
+            --border-glow: #2b2b36;
+        }
+
+        :root[data-theme="darkblue"] {
+            --bg-deep: #020712;
+            --bg-card: rgba(6, 17, 38, 0.88);
+            --accent: #1e88e5;
+            --accent-glow: rgba(30, 136, 229, 0.4);
+            --text-main: #dbebfa;
+            --text-sub: #7b99b8;
+            --border-glow: #0f2c59;
+        }
+
+        :root[data-theme="skyblue"] {
+            --bg-deep: #071e2e;
+            --bg-card: rgba(14, 43, 66, 0.85);
+            --accent: #56ccf2;
+            --accent-glow: rgba(86, 204, 242, 0.45);
+            --text-main: #ffffff;
+            --text-sub: #97c9dc;
+            --border-glow: #22608a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            overflow-x: hidden;
+            transition: background-color 0.5s ease, color 0.5s ease;
+            min-height: 100vh;
+        }
+
+        /* Bong bóng nước */
+        .bubble {
+            position: fixed;
+            bottom: -50px;
+            background: radial-gradient(circle, var(--accent-glow), transparent);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: rise 10s infinite linear;
+            z-index: 0;
+        }
+        @keyframes rise {
+            0% { transform: translateY(0) scale(0.8); opacity: 0; }
+            50% { opacity: 0.5; }
+            100% { transform: translateY(-120vh) scale(1.2); opacity: 0; }
+        }
+
+        /* ================== LỚP 1: CỔNG MỞ ĐẦU ================== */
+        #layer-1 {
+            position: fixed;
+            inset: 0;
+            background-color: var(--bg-deep);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.8s;
+        }
+
+        #layer-1.hidden {
+            transform: translateY(-100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .portal-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent);
+            text-shadow: 0 0 10px var(--accent-glow);
+            margin-bottom: 25px;
+            animation: pulseText 2s infinite ease-in-out;
+        }
+
+        @keyframes pulseText {
+            0%, 100% { opacity: 0.7; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(-4px); }
+        }
+
+        .jellyfish-portal {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--accent-glow), transparent 70%);
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 25px var(--accent-glow), inset 0 0 20px var(--accent-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .jellyfish-portal:hover {
+            transform: scale(1.12);
+            box-shadow: 0 0 40px var(--accent), inset 0 0 25px var(--accent);
+        }
+
+        .jellyfish-svg {
+            width: 60px;
+            height: 60px;
+            fill: var(--accent);
+            filter: drop-shadow(0 0 8px var(--accent));
+            animation: floatJelly 3s infinite ease-in-out;
+        }
+
+        @keyframes floatJelly {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-7px) scaleY(1.05); }
+        }
+
+        /* 4 Màu đổi giao diện */
+        .theme-selector-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 8px 16px;
+            border-radius: 30px;
+            border: 1px solid var(--border-glow);
+            backdrop-filter: blur(10px);
+            margin-top: 30px;
+        }
+        .theme-btn {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            border: 2px solid white;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .theme-btn:hover { transform: scale(1.25); }
+        .btn-black { background: #08080a; }
+        .btn-darkblue { background: #020712; }
+        .btn-navy { background: #051026; }
+        .btn-skyblue { background: #56ccf2; }
+
+        /* ================== LỚP 2: GIAO DIỆN CHÍNH ================== */
+        #layer-2 {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding-bottom: 120px;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(5, 16, 38, 0.88);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-glow);
+            padding: 12px 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 8px;
+        }
+
+        .menu-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-sub);
+            padding: 7px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .menu-btn:hover { color: var(--accent); }
+
+        .menu-btn.active {
+            background: var(--accent-glow);
+            color: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Nút Chế độ sửa */
+        .btn-edit-mode {
+            background: transparent;
+            border: 1px solid #ffd166;
+            color: #ffd166;
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-edit-mode.editing {
+            background: #ffd166;
+            color: #051026;
+            box-shadow: 0 0 14px rgba(255, 209, 102, 0.6);
+        }
+
+        .back-door-btn {
+            background: transparent;
+            border: 1px solid var(--border-glow);
+            color: var(--text-sub);
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+        .back-door-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+        /* VÙNG CHỨA CÁC LỚP NỘI DUNG */
+        .content-container {
+            max-width: 1200px;
+            width: 92%;
+            margin: 35px auto;
+        }
+
+        .sub-layer {
+            display: none;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .sub-layer.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .layer-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .layer-heading {
+            font-size: 1.7rem;
+            color: var(--accent);
+            border-left: 4px solid var(--accent);
+            padding-left: 12px;
+        }
+
+        /* Nút thêm mới Card */
+        .btn-add-item {
+            background: var(--accent);
+            color: var(--bg-deep);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s;
+        }
+        .btn-add-item:hover {
+            box-shadow: 0 0 15px var(--accent);
+            transform: scale(1.05);
+        }
+        body.is-editing .btn-add-item {
+            display: inline-flex;
+        }
+
+        /* CARD VÀ CÔNG CỤ CHỈNH SỬA CARD */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 25px;
+        }
+
+        .card-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+            backdrop-filter: blur(8px);
+        }
+
+        .card-item:hover {
+            transform: translateY(-6px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 25px var(--accent-glow);
+        }
+
+        .card-edit-overlay {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: none;
+            gap: 6px;
+            z-index: 10;
+        }
+
+        body.is-editing .card-edit-overlay {
+            display: flex;
+        }
+
+        .action-icon-btn {
+            background: rgba(0, 0, 0, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+        .action-icon-btn.edit:hover { background: #ffd166; color: #000; }
+        .action-icon-btn.delete:hover { background: #ef476f; color: #fff; }
+
+        .card-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .card-body {
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--accent);
+        }
+
+        .card-desc {
+            font-size: 0.9rem;
+            color: var(--text-sub);
+            line-height: 1.5;
+            margin-bottom: 18px;
+            flex-grow: 1;
+        }
+
+        .card-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 9px;
+            border-radius: 8px;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .card-link:hover {
+            background: var(--accent);
+            color: var(--bg-deep);
+            box-shadow: 0 0 12px var(--accent);
+        }
+
+        /* ================== MODAL DIALOG CHỈNH SỬA ================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(6px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-backdrop.active { display: flex; }
+
+        .modal-window {
+            background: var(--bg-deep);
+            border: 1px solid var(--accent);
+            box-shadow: 0 0 30px var(--accent-glow);
+            width: 90%;
+            max-width: 500px;
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .modal-title {
+            color: var(--accent);
+            font-size: 1.3rem;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            margin-bottom: 5px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glow);
+            border-radius: 8px;
+            color: var(--text-main);
+            outline: none;
+            font-size: 0.95rem;
+        }
+        .form-input:focus { border-color: var(--accent); }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        /* ================== SPOTIFY DOCK ================== */
+        .music-dock {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 99;
+            background: rgba(5, 16, 38, 0.9);
+            border: 1px solid var(--border-glow);
+            border-radius: 16px;
+            padding: 8px 14px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(12px);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 320px;
+        }
+
+        .music-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: var(--accent);
+            gap: 10px;
+        }
+
+        .music-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .music-btn-icon {
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: var(--text-sub);
+            font-size: 0.85rem;
+        }
+        .music-btn-icon:hover { color: var(--accent); }
+
+        .spotify-wrapper {
+            transition: max-height 0.3s ease, opacity 0.3s ease;
+            max-height: 80px;
+            overflow: hidden;
+        }
+        .spotify-wrapper.minimized { max-height: 0; opacity: 0; pointer-events: none; }
+
+        @media (max-width: 768px) {
+            header { flex-direction: column; gap: 12px; }
+            .nav-menu { flex-wrap: wrap; justify-content: center; }
+            .music-dock { left: 10px; right: 10px; max-width: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================== LỚP 1: CỔNG MỞ ĐẦU ================== -->
+    <div id="layer-1">
+        <p class="portal-text">Nhấn vào để vào trang</p>
+
+        <div class="jellyfish-portal" onclick="enterReefAndPlayMusic()" title="Nhấn để mở trang">
+            <svg class="jellyfish-svg" viewBox="0 0 64 64">
+                <path d="M12,32 C12,18 20,8 32,8 C44,8 52,18 52,32 C48,34 44,32 40,34 C36,36 32,34 28,34 C24,32 20,35 16,33 C14,32 12,32 12,32 Z"/>
+                <path d="M20,36 C22,42 19,48 22,56" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <path d="M28,36 C30,44 26,50 29,58" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M36,36 C34,44 38,50 35,58" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M44,36 C42,42 45,48 42,56" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+        </div>
+
+        <div class="theme-selector-box">
+            <span style="font-size: 0.85rem; color: var(--text-sub);">Tông màu:</span>
+            <div class="theme-btn btn-black" onclick="setTheme('black')" title="Đen"></div>
+            <div class="theme-btn btn-darkblue" onclick="setTheme('darkblue')" title="Xanh Đậm"></div>
+            <div class="theme-btn btn-navy" onclick="setTheme('navy')" title="Xanh Navy"></div>
+            <div class="theme-btn btn-skyblue" onclick="setTheme('skyblue')" title="Xanh SkyBlue"></div>
+        </div>
+    </div>
+
+
+    <!-- ================== LỚP 2: GIAO DIỆN CHÍNH ================== -->
+    <div id="layer-2">
+        <header>
+            <div class="logo">
+                <i class="fa-solid fa-water"></i> Rạn Sứa Biển Sâu
+            </div>
+
+            <nav class="nav-menu">
+                <button class="menu-btn active" onclick="switchLayer('character')">Character</button>
+                <button class="menu-btn" onclick="switchLayer('commands')">Lệnh</button>
+                <button class="menu-btn" onclick="switchLayer('notes')">Lưu ý</button>
+                <button class="menu-btn" onclick="switchLayer('contact')">Liên lạc</button>
+            </nav>
+
+            <div class="header-actions">
+                <!-- NÚT BẬT/TẮT CHẾ ĐỘ CHỈNH SỬA -->
+                <button id="toggleEditBtn" class="btn-edit-mode" onclick="toggleEditMode()">
+                    <i class="fa-solid fa-pen-to-square"></i> <span id="editBtnText">Chế độ sửa</span>
+                </button>
+                <button class="back-door-btn" onclick="exitToPortal()"><i class="fa-solid fa-arrow-left"></i> Cổng</button>
+            </div>
+        </header>
+
+        <main class="content-container">
+
+            <!-- LỚP 1: CHARACTER -->
+            <section id="layer-character" class="sub-layer active">
+                <div class="layer-top-bar">
+                    <h2 class="layer-heading">Danh Sách Character</h2>
+                    <button class="btn-add-item" onclick="openAddModal('character')">
+                        <i class="fa-solid fa-plus"></i> Thêm Character
+                    </button>
+                </div>
+                <div class="card-grid" id="grid-character"></div>
+            </section>
+
+            <!-- LỚP 2: LỆNH -->
+            <section id="layer-commands" class="sub-layer">
+                <div class="layer-top-bar">
+                    <h2 class="layer-heading">Danh Sách Lệnh</h2>
+                    <button class="btn-add-item" onclick="openAddModal('commands')">
+                        <i class="fa-solid fa-plus"></i> Thêm Lệnh
+                    </button>
+                </div>
+                <div class="card-grid" id="grid-commands"></div>
+            </section>
+
+            <!-- LỚP 3: LƯU Ý -->
+            <section id="layer-notes" class="sub-layer">
+                <div class="layer-top-bar">
+                    <h2 class="layer-heading">Các Điểm Lưu Ý</h2>
+                    <button class="btn-add-item" onclick="openAddModal('notes')">
+                        <i class="fa-solid fa-plus"></i> Thêm Lưu Ý
+                    </button>
+                </div>
+                <div class="card-grid" id="grid-notes"></div>
+            </section>
+
+            <!-- LỚP 4: LIÊN LẠC -->
+            <section id="layer-contact" class="sub-layer">
+                <div class="layer-top-bar">
+                    <h2 class="layer-heading">Kênh Liên Lạc</h2>
+                    <button class="btn-add-item" onclick="openAddModal('contact')">
+                        <i class="fa-solid fa-plus"></i> Thêm Kênh
+                    </button>
+                </div>
+                <div class="card-grid" id="grid-contact"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ================== MODAL BIỂU MẪU SỬA / THÊM ================== -->
+    <div class="modal-backdrop" id="editModal">
+        <div class="modal-window">
+            <h3 class="modal-title" id="modalHeading">Chỉnh sửa mục</h3>
+            <input type="hidden" id="formCategory">
+            <input type="hidden" id="formIndex">
+
+            <div class="form-group">
+                <label>Tên / Tiêu đề:</label>
+                <input type="text" id="formTitle" class="form-input" placeholder="Nhập tên...">
+            </div>
+            <div class="form-group">
+                <label>Đường dẫn hình ảnh (URL):</label>
+                <input type="text" id="formImg" class="form-input" placeholder="https://...">
+            </div>
+            <div class="form-group">
+                <label>Miêu tả:</label>
+                <textarea id="formDesc" class="form-input" rows="3" placeholder="Nhập tóm tắt mô tả..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Link đích (URL khi nhấn nút):</label>
+                <input type="text" id="formLink" class="form-input" placeholder="https://...">
+            </div>
+            <div class="form-group">
+                <label>Chữ hiển thị trên nút:</label>
+                <input type="text" id="formBtnText" class="form-input" placeholder="VD: Khám phá ngay, Xem thêm...">
+            </div>
+
+            <div class="modal-actions">
+                <button class="back-door-btn" onclick="closeModal()">Hủy</button>
+                <button class="card-link" style="padding: 6px 18px; cursor: pointer;" onclick="saveCardData()">Lưu thay đổi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================== SPOTIFY FLOATING DOCK ================== -->
+    <div class="music-dock" id="musicDock">
+        <div class="music-header">
+            <span><i class="fa-brands fa-spotify" style="color: #1DB954;"></i> Đang phát biển sâu</span>
+            <div class="music-controls">
+                <button class="music-btn-icon" onclick="changeSpotifyUrl()" title="Đổi Link Spotify"><i class="fa-solid fa-gear"></i></button>
+                <button class="music-btn-icon" onclick="togglePlayer()" title="Thu nhỏ/Mở rộng"><i class="fa-solid fa-chevron-down" id="toggleIcon"></i></button>
+            </div>
+        </div>
+        <div class="spotify-wrapper" id="spotifyWrapper">
+            <iframe id="spotifyPlayer" style="border-radius:10px" 
+                src="" width="100%" height="80" frameBorder="0" 
+                allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
+                loading="lazy">
+            </iframe>
+        </div>
+    </div>
+
+    <!-- ================== SCRIPT VẬN HÀNH ================== -->
+    <script>
+        // DỮ LIỆU GỐC MẶC ĐỊNH
+        const defaultSiteData = {
+            spotifyUrl: "https://open.spotify.com/embed/playlist/37i9dQZF1DX4sWSpwq3LiO?utm_source=generator&theme=0",
+            character: [
+                {
+                    title: "Aurelia (Sứa Dạ Quang)",
+                    img: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=600&q=80",
+                    desc: "Thực thể phát sáng tầng mặt, dẫn lối du khách đi qua các hang đá ngầm sâu nhất.",
+                    link: "#",
+                    btnText: "Hồ sơ nhân vật"
+                },
+                {
+                    title: "Cyanea (Hộ Vệ Vực Thẳm)",
+                    img: "https://images.unsplash.com/photo-1508873696983-2df5293cbdaf?auto=format&fit=crop&w=600&q=80",
+                    desc: "Ẩn sĩ ngàn năm canh giữ rạn san hô cổ, mang sức mạnh tạo xung điện bảo vệ khu vực.",
+                    link: "#",
+                    btnText: "Hồ sơ nhân vật"
+                }
+            ],
+            commands: [
+                {
+                    title: "/dive_abyss",
+                    img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80",
+                    desc: "Lệnh lặn sâu khẩn cấp xuống tầng nước đáy, kích hoạt bong bóng kháng áp suất.",
+                    link: "#",
+                    btnText: "Thực thi lệnh"
+                },
+                {
+                    title: "/glow_pulse",
+                    img: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=600&q=80",
+                    desc: "Phát xung ánh sáng dạ quang xung quanh để định vị đồng đội trong bán kính 100m.",
+                    link: "#",
+                    btnText: "Thực thi lệnh"
+                }
+            ],
+            notes: [
+                {
+                    title: "Cảnh Báo Áp Suất",
+                    img: "https://images.unsplash.com/photo-1551244072-5d12893278ab?auto=format&fit=crop&w=600&q=80",
+                    desc: "Luôn giữ khiên nước kích hoạt. Nếu rời khỏi khu bảo tồn, áp suất sâu có thể gây nguy hiểm.",
+                    link: "#",
+                    btnText: "Đọc chi tiết"
+                },
+                {
+                    title: "An Toàn Tiếp Xúc",
+                    img: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=600&q=80",
+                    desc: "Không chạm tay trần vào xúc tu tím của loài sứa hoang dã chưa qua thuần dưỡng.",
+                    link: "#",
+                    btnText: "Xem quy chuẩn"
+                }
+            ],
+            contact: [
+                {
+                    title: "Máy Chủ Discord",
+                    img: "https://images.unsplash.com/photo-1614680376593-902f749f7ffc?auto=format&fit=crop&w=600&q=80",
+                    desc: "Phòng đàm thoại dưới đáy biển – nơi kết nối với các thợ lặn, nhận lệnh và hỗ trợ kỹ thuật.",
+                    link: "https://discord.com",
+                    btnText: "Vào Discord"
+                },
+                {
+                    title: "Fanpage Facebook",
+                    img: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=600&q=80",
+                    desc: "Theo dõi các cập nhật hành trình, hình ảnh tư liệu rạn san hô và cốt truyện mới.",
+                    link: "https://facebook.com",
+                    btnText: "Theo dõi Facebook"
+                }
+            ]
+        };
+
+        // Đọc dữ liệu từ LocalStorage hoặc tải dữ liệu mẫu
+        let siteData = JSON.parse(localStorage.getItem('reef_data')) || defaultSiteData;
+        let isEditing = false;
+
+        // Lưu dữ liệu vào LocalStorage
+        function persistData() {
+            localStorage.setItem('reef_data', JSON.stringify(siteData));
+        }
+
+        // Vẽ danh sách thẻ cho từng phần
+        function renderAllCards() {
+            const categories = ['character', 'commands', 'notes', 'contact'];
+            categories.forEach(cat => {
+                const grid = document.getElementById(`grid-${cat}`);
+                grid.innerHTML = '';
+
+                siteData[cat].forEach((item, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'card-item';
+                    card.innerHTML = `
+                        <div class="card-edit-overlay">
+                            <button class="action-icon-btn edit" onclick="openEditModal('${cat}', ${index})" title="Sửa thẻ"><i class="fa-solid fa-pen"></i></button>
+                            <button class="action-icon-btn delete" onclick="deleteCard('${cat}', ${index})" title="Xóa thẻ"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                        <img class="card-img" src="${item.img || 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=600&q=80'}" alt="${item.title}">
+                        <div class="card-body">
+                            <h3 class="card-title">${item.title}</h3>
+                            <p class="card-desc">${item.desc}</p>
+                            <a href="${item.link || '#'}" target="_blank" class="card-link">
+                                ${item.btnText || 'Truy cập'} <i class="fa-solid fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            });
+        }
+
+        // 1. Chuyển Lớp 1 vào Lớp 2 & Tự mở nhạc
+        function enterReefAndPlayMusic() {
+            document.getElementById('layer-1').classList.add('hidden');
+            const player = document.getElementById('spotifyPlayer');
+            if (!player.src) {
+                player.src = siteData.spotifyUrl + "&autoplay=1";
+            }
+        }
+
+        function exitToPortal() {
+            document.getElementById('layer-1').classList.remove('hidden');
+        }
+
+        // 2. Chuyển Layer Menu
+        function switchLayer(catKey) {
+            document.querySelectorAll('.sub-layer').forEach(l => l.classList.remove('active'));
+            document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+
+            const target = document.getElementById(`layer-${catKey}`);
+            if(target) target.classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        // 3. Đổi Theme màu
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('jelly_theme', theme);
+        }
+
+        // 4. Bật / Tắt chế độ sửa
+        function toggleEditMode() {
+            isEditing = !isEditing;
+            document.body.classList.toggle('is-editing', isEditing);
+            const btn = document.getElementById('toggleEditBtn');
+            const text = document.getElementById('editBtnText');
+
+            if(isEditing) {
+                btn.classList.add('editing');
+                text.textContent = 'Đang sửa (Xong)';
+            } else {
+                btn.classList.remove('editing');
+                text.textContent = 'Chế độ sửa';
+            }
+        }
+
+        // 5. Quản lý Modal & Thao tác Sửa / Thêm
+        function openAddModal(category) {
+            document.getElementById('modalHeading').textContent = "Thêm thẻ mới";
+            document.getElementById('formCategory').value = category;
+            document.getElementById('formIndex').value = -1; // -1 nghĩa là thêm mới
+            document.getElementById('formTitle').value = '';
+            document.getElementById('formImg').value = '';
+            document.getElementById('formDesc').value = '';
+            document.getElementById('formLink').value = '';
+            document.getElementById('formBtnText').value = 'Truy cập';
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        function openEditModal(category, index) {
+            const item = siteData[category][index];
+            document.getElementById('modalHeading').textContent = "Chỉnh sửa thẻ";
+            document.getElementById('formCategory').value = category;
+            document.getElementById('formIndex').value = index;
+            document.getElementById('formTitle').value = item.title;
+            document.getElementById('formImg').value = item.img;
+            document.getElementById('formDesc').value = item.desc;
+            document.getElementById('formLink').value = item.link;
+            document.getElementById('formBtnText').value = item.btnText || 'Truy cập';
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('editModal').classList.remove('active');
+        }
+
+        function saveCardData() {
+            const cat = document.getElementById('formCategory').value;
+            const index = parseInt(document.getElementById('formIndex').value);
+
+            const newItem = {
+                title: document.getElementById('formTitle').value.trim() || 'Không có tiêu đề',
+                img: document.getElementById('formImg').value.trim() || 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=600&q=80',
+                desc: document.getElementById('formDesc').value.trim() || 'Chưa có miêu tả...',
+                link: document.getElementById('formLink').value.trim() || '#',
+                btnText: document.getElementById('formBtnText').value.trim() || 'Truy cập'
+            };
+
+            if (index === -1) {
+                siteData[cat].push(newItem);
+            } else {
+                siteData[cat][index] = newItem;
+            }
+
+            persistData();
+            renderAllCards();
+            closeModal();
+        }
+
+        function deleteCard(category, index) {
+            if(confirm('Bạn có chắc chắn muốn xóa thẻ này?')) {
+                siteData[category].splice(index, 1);
+                persistData();
+                renderAllCards();
+            }
+        }
+
+        // Đổi link Spotify
+        function changeSpotifyUrl() {
+            const current = siteData.spotifyUrl;
+            const nextUrl = prompt("Nhập link Embed Spotify Playlist mới:", current);
+            if(nextUrl && nextUrl.trim() !== "") {
+                siteData.spotifyUrl = nextUrl.trim();
+                persistData();
+                document.getElementById('spotifyPlayer').src = siteData.spotifyUrl + "&autoplay=1";
+            }
+        }
+
+        function togglePlayer() {
+            const wrapper = document.getElementById('spotifyWrapper');
+            const icon = document.getElementById('toggleIcon');
+            wrapper.classList.toggle('minimized');
+            icon.className = wrapper.classList.contains('minimized') ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down';
+        }
+
+        // Khởi động
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('jelly_theme');
+            if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+            renderAllCards();
+        });
+
+        // Bong bóng trang trí
+        function createBubble() {
+            const b = document.createElement('div');
+            b.classList.add('bubble');
+            const s = Math.random() * 30 + 10 + 'px';
+            b.style.width = s; b.style.height = s;
+            b.style.left = Math.random() * 100 + 'vw';
+            b.style.animationDuration = Math.random() * 6 + 6 + 's';
+            document.body.appendChild(b);
+            setTimeout(() => b.remove(), 12000);
+        }
+        setInterval(createBubble, 1400);
+    </script>
+</body>
+</html>
